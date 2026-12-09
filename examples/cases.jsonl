@@ -1,0 +1,8 @@
+# One JSON object per line. Lines starting with # are ignored.
+{"id": "refund-time", "question": "How long do refunds take?", "expected_sources": ["refunds.md"], "required_terms": ["5 business days"]}
+{"id": "refund-digital", "question": "Can I refund digital goods?", "expected_sources": ["refunds.md"], "required_terms": ["14 days"]}
+{"id": "express-cost", "question": "How much does express shipping cost?", "expected_sources": ["shipping.md"], "required_terms": ["12 dollars"]}
+{"id": "password-reset", "question": "How do I reset my password?", "expected_sources": ["passwords.md"], "required_terms": ["Security"]}
+{"id": "reset-expiry", "question": "When does the password reset link expire?", "expected_sources": ["passwords.md"], "required_terms": ["30 minutes"]}
+{"id": "warranty-length", "question": "How long is the hardware warranty?", "expected_sources": ["warranty.md"], "required_terms": ["24 month"]}
+{"id": "water-damage", "question": "Does the warranty cover water damage?", "expected_sources": ["warranty.md"], "required_terms": ["does not cover"], "forbidden_terms": ["is covered"]}
