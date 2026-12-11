@@ -53,3 +53,16 @@ def test_fail_under_sets_exit_code(tmp_path):
 def test_bad_input_exits_2(tmp_path, capsys):
     assert main(["run", "--cases", str(tmp_path / "missing.jsonl"), "--callable", "x.py:f"]) == 2
     assert "error:" in capsys.readouterr().err
+
+
+def test_report_files_include_junit_and_filters(tmp_path):
+    import xml.etree.ElementTree as ET
+
+    from ragcheck.cli import main
+
+    code = main(["run", "--cases", "examples/cases.jsonl", "--callable", "examples/demo_system.py:answer_v0", "--out", str(tmp_path)])
+    assert code == 0
+    root = ET.parse(tmp_path / "junit.xml").getroot()
+    assert int(root.attrib["tests"]) == 7 and int(root.attrib["failures"]) > 0
+    page = (tmp_path / "report.html").read_text(encoding="utf-8")
+    assert 'data-f="fail"' in page and "Why it failed" in page

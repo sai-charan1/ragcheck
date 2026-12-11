@@ -13,3 +13,4 @@ jobs:
           python-version: ${{ matrix.python }}
       - run: pip install -e ".[dev]"
       - run: pytest -q
+      - run: pip install build && python -m build && pip install dist/*.whl && ragcheck run --cases examples/cases.jsonl --callable examples/demo_system.py:answer --out out --fail-under 1

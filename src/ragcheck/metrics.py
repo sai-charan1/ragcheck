@@ -68,6 +68,28 @@ def grounding_score(answer: str, citation_texts: list[str]) -> float | None:
     return len(answer_words & evidence) / len(answer_words)
 
 
+def answer_f1(answer: str, expected: str) -> float:
+    """Token-overlap F1 between an answer and a reference answer.
+
+    Stopwords are dropped and repeated words count once per occurrence, so a
+    short exact answer scores higher than a long answer that buries it.
+    """
+    a = [t for t in tokens(answer) if t not in _STOPWORDS]
+    e = [t for t in tokens(expected) if t not in _STOPWORDS]
+    if not a or not e:
+        return 0.0
+    remaining = list(e)
+    common = 0
+    for t in a:
+        if t in remaining:
+            remaining.remove(t)
+            common += 1
+    if common == 0:
+        return 0.0
+    precision, recall = common / len(a), common / len(e)
+    return 2 * precision * recall / (precision + recall)
+
+
 def percentile(values: list[float], pct: float) -> float:
     """Nearest-rank percentile. Returns 0.0 for an empty list."""
     if not values:

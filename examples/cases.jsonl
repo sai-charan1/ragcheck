@@ -1,5 +1,5 @@
 # One JSON object per line. Lines starting with # are ignored.
-{"id": "refund-time", "question": "How long do refunds take?", "expected_sources": ["refunds.md"], "required_terms": ["5 business days"]}
+{"id": "refund-time", "question": "How long do refunds take?", "expected_sources": ["refunds.md"], "required_terms": ["5 business days"], "expected_answer": "Refunds are issued within 5 business days", "min_answer_f1": 0.5, "tags": ["refunds"]}
 {"id": "refund-digital", "question": "Can I refund digital goods?", "expected_sources": ["refunds.md"], "required_terms": ["14 days"]}
 {"id": "express-cost", "question": "How much does express shipping cost?", "expected_sources": ["shipping.md"], "required_terms": ["12 dollars"]}
 {"id": "password-reset", "question": "How do I reset my password?", "expected_sources": ["passwords.md"], "required_terms": ["Security"]}

@@ -67,3 +67,16 @@ def test_parallel_run_keeps_order():
 def test_bad_shape_becomes_error():
     run = run_cases([Case("c", "q")], callable_target(lambda q: {"no_answer": 1}))
     assert run["results"][0]["error"].startswith("ValueError")
+
+
+def test_answer_f1_gate_and_tag_summary():
+    from ragcheck.runner import summarize
+
+    case = Case(id="c", question="q", expected_answer="refunds take five business days", min_answer_f1=0.8, tags=("refunds",))
+    bad = score_case(case, resp("Shipping is free", ["a.md"], ["shipping is free"]), Rules())
+    assert not bad["passed"] and any("differs from reference" in x for x in bad["reasons"])
+    good = score_case(case, resp("Refunds take five business days", ["a.md"], ["refunds take five business days"]), Rules())
+    assert good["passed"] and good["answer_f1"] == 1.0
+    s = summarize([good, bad])
+    assert s["by_tag"]["refunds"] == {"total": 2, "passed": 1, "pass_rate": 0.5}
+    assert s["mean_answer_f1"] is not None

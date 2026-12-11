@@ -41,3 +41,13 @@ def test_percentile_nearest_rank():
     assert percentile(values, 95) == 10.0
     assert percentile([], 95) == 0.0
     assert percentile([3.0], 50) == 3.0
+
+
+def test_answer_f1_exact_partial_and_none():
+    from ragcheck.metrics import answer_f1
+
+    assert answer_f1("Refunds take 5 business days", "Refunds take 5 business days") == 1.0
+    partial = answer_f1("Refunds take 5 business days to reach the card", "Refunds take 5 business days")
+    assert 0.5 < partial < 1.0
+    assert answer_f1("Completely unrelated sentence", "Refunds take 5 business days") == 0.0
+    assert answer_f1("", "x y z") == 0.0

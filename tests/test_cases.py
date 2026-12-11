@@ -39,3 +39,22 @@ def test_rejects_non_list_terms(tmp_path):
 def test_rejects_empty_file(tmp_path):
     with pytest.raises(CaseError, match="no cases"):
         load_cases(write(tmp_path, "# only a comment\n"))
+
+
+def test_expected_answer_and_threshold(tmp_path):
+    f = tmp_path / "c.jsonl"
+    f.write_text('{"question": "q", "expected_answer": "five days", "min_answer_f1": 0.5}\n')
+    c = load_cases(f)[0]
+    assert c.expected_answer == "five days" and c.min_answer_f1 == 0.5
+
+
+def test_threshold_needs_expected_answer_and_valid_range(tmp_path):
+    import pytest as _pytest
+
+    f = tmp_path / "c.jsonl"
+    f.write_text('{"question": "q", "min_answer_f1": 0.5}\n')
+    with _pytest.raises(CaseError):
+        load_cases(f)
+    f.write_text('{"question": "q", "expected_answer": "a", "min_answer_f1": 2}\n')
+    with _pytest.raises(CaseError):
+        load_cases(f)
