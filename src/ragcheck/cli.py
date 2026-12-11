@@ -59,7 +59,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
     s = run["summary"]
     print(f"{s['passed']}/{s['total']} passed ({s['pass_rate'] * 100:.0f}%), "
           f"{s['errors']} errors, p95 latency {s['latency_p95_s']:.2f}s")
-    print(f"results: {json_path}\nreport:  {html_path}")
+    print(f"results: {json_path}\nreport:  {html_path}\njunit:   {json_path.parent / 'junit.xml'}")
     if args.fail_under is not None and s["pass_rate"] < args.fail_under:
         print(f"pass rate below {args.fail_under:.2f}", file=sys.stderr)
         return 1

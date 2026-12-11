@@ -19,6 +19,8 @@ class Case:
     required_terms: tuple[str, ...] = ()
     forbidden_terms: tuple[str, ...] = ()
     tags: tuple[str, ...] = field(default=())
+    expected_answer: str | None = None
+    min_answer_f1: float | None = None
 
 
 def _str_list(value, name: str, line_no: int) -> tuple[str, ...]:
@@ -50,6 +52,15 @@ def load_cases(path: str | Path) -> list[Case]:
         if case_id in seen:
             raise CaseError(f"line {line_no}: duplicate id '{case_id}'")
         seen.add(case_id)
+        expected_answer = obj.get("expected_answer")
+        if expected_answer is not None and not isinstance(expected_answer, str):
+            raise CaseError(f"line {line_no}: 'expected_answer' must be a string")
+        min_f1 = obj.get("min_answer_f1")
+        if min_f1 is not None:
+            if isinstance(min_f1, bool) or not isinstance(min_f1, (int, float)) or not 0 <= min_f1 <= 1:
+                raise CaseError(f"line {line_no}: 'min_answer_f1' must be a number between 0 and 1")
+            if not expected_answer:
+                raise CaseError(f"line {line_no}: 'min_answer_f1' needs 'expected_answer'")
         cases.append(
             Case(
                 id=case_id,
@@ -58,6 +69,8 @@ def load_cases(path: str | Path) -> list[Case]:
                 required_terms=_str_list(obj.get("required_terms"), "required_terms", line_no),
                 forbidden_terms=_str_list(obj.get("forbidden_terms"), "forbidden_terms", line_no),
                 tags=_str_list(obj.get("tags"), "tags", line_no),
+                expected_answer=expected_answer.strip() if expected_answer else None,
+                min_answer_f1=float(min_f1) if min_f1 is not None else None,
             )
         )
     if not cases:

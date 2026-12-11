@@ -62,7 +62,9 @@ One JSON object per line. Lines starting with `#` are ignored.
 | `expected_sources` | no | Every one of these must be cited |
 | `required_terms` | no | Every term must appear in the answer (case-insensitive) |
 | `forbidden_terms` | no | None of these may appear |
-| `tags` | no | Free labels, kept in the results |
+| `tags` | no | Free labels; the report shows a pass count per tag |
+| `expected_answer` | no | Reference answer. Scored as token F1 and shown in the report |
+| `min_answer_f1` | no | Fail the case if F1 against `expected_answer` is below this (0 to 1) |
 
 ## What counts as a pass
 
@@ -73,10 +75,15 @@ A case passes only if all of these hold:
 3. Every expected source was cited (source recall is 1.0).
 4. Every required term is in the answer, and no forbidden term is.
 5. Grounding is at or above `--grounding-threshold` (default 0.5).
+6. If the case sets `min_answer_f1`, the answer's token F1 against `expected_answer` meets it.
 
 Grounding is the share of the answer's content words that also appear in the cited text. It is a cheap lexical check. It catches answers that wander far from their evidence. It does not prove an answer is faithful, and a paraphrase can score low, so tune the threshold on your own data.
 
 The summary also reports mean source precision, mean source recall, term coverage, and latency p50, p95 and max.
+
+## Outputs
+
+`results.json` (all scores), `report.html` (summary, per-tag counts, filter and search, expandable cases) and `junit.xml` (for any CI test dashboard).
 
 ## Use in CI
 
@@ -85,6 +92,18 @@ ragcheck run --cases cases.jsonl --url "$STAGING_URL" --fail-under 0.9
 ```
 
 Exit codes: 0 ok, 1 quality gate failed, 2 bad input.
+
+As a GitHub Action:
+
+```yaml
+- uses: sai-charan1/ragcheck@main
+  with:
+    cases: tests/cases.jsonl
+    url: ${{ secrets.STAGING_URL }}/ask
+    fail-under: "0.9"
+```
+
+The action uploads the report as a build artifact, even when the gate fails.
 
 ## Layout
 
@@ -95,7 +114,7 @@ src/ragcheck/
   metrics.py   scoring functions
   runner.py    run cases, apply pass rules, summarize
   compare.py   diff two runs
-  report.py    results.json and report.html
+  report.py    results.json, report.html and junit.xml
   cli.py       command line
 ```
 

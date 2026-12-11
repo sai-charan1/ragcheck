@@ -9,6 +9,7 @@ from typing import Callable
 from .adapters import Response
 from .cases import Case
 from .metrics import (
+    answer_f1,
     forbidden_hits,
     grounding_score,
     percentile,
@@ -33,6 +34,7 @@ def score_case(case: Case, response: Response, rules: Rules) -> dict:
     forbidden = forbidden_hits(response.answer, case.forbidden_terms)
     texts = [c.text for c in response.citations if c.text]
     grounding = grounding_score(response.answer, texts) if texts else None
+    f1 = answer_f1(response.answer, case.expected_answer) if case.expected_answer and not response.error else None
 
     if response.error:
         reasons.append(f"call failed: {response.error}")
@@ -45,6 +47,8 @@ def score_case(case: Case, response: Response, rules: Rules) -> dict:
             reasons.append("missing terms: " + ", ".join(missing))
         if forbidden:
             reasons.append("forbidden terms present: " + ", ".join(forbidden))
+        if f1 is not None and case.min_answer_f1 is not None and f1 < case.min_answer_f1:
+            reasons.append(f"answer differs from reference (f1 {f1:.2f} < {case.min_answer_f1:.2f})")
         if grounding is not None and grounding < rules.grounding_threshold:
             reasons.append(f"weak grounding ({grounding:.2f} < {rules.grounding_threshold:.2f})")
 
@@ -60,6 +64,8 @@ def score_case(case: Case, response: Response, rules: Rules) -> dict:
         "source_recall": recall,
         "term_coverage": coverage,
         "grounding": grounding,
+        "answer_f1": f1,
+        "expected_answer": case.expected_answer,
         "latency_s": round(response.latency_s, 4),
         "error": response.error,
     }
@@ -68,6 +74,14 @@ def score_case(case: Case, response: Response, rules: Rules) -> dict:
 def _mean(values: list[float | None]) -> float | None:
     present = [v for v in values if v is not None]
     return round(sum(present) / len(present), 4) if present else None
+
+
+def _by_tag(results: list[dict]) -> dict:
+    tags: dict[str, list[bool]] = {}
+    for r in results:
+        for t in r["tags"]:
+            tags.setdefault(t, []).append(r["passed"])
+    return {t: {"total": len(v), "passed": sum(v), "pass_rate": round(sum(v) / len(v), 4)} for t, v in sorted(tags.items())}
 
 
 def summarize(results: list[dict]) -> dict:
@@ -83,9 +97,11 @@ def summarize(results: list[dict]) -> dict:
         "mean_source_recall": _mean([r["source_recall"] for r in results]),
         "mean_term_coverage": _mean([r["term_coverage"] for r in results]),
         "mean_grounding": _mean([r["grounding"] for r in results]),
+        "mean_answer_f1": _mean([r["answer_f1"] for r in results]),
         "latency_p50_s": round(percentile(latencies, 50), 4),
         "latency_p95_s": round(percentile(latencies, 95), 4),
         "latency_max_s": round(max(latencies), 4) if latencies else 0.0,
+        "by_tag": _by_tag(results),
     }
 
 

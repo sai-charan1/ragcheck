@@ -8,6 +8,7 @@ _METRICS = (
     "mean_source_precision",
     "mean_term_coverage",
     "mean_grounding",
+    "mean_answer_f1",
     "latency_p95_s",
 )
 
