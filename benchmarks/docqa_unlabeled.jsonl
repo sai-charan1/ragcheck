@@ -1,0 +1,56 @@
+# The 55 answerable questions with no answer key, to measure what the checks catch on their own
+{"id": "a01", "question": "How many days of annual leave do I get?"}
+{"id": "a02", "question": "How many unused leave days can I carry over?"}
+{"id": "a03", "question": "How much notice is needed for leave longer than 5 days?"}
+{"id": "a04", "question": "How many public holidays are there per year?"}
+{"id": "a05", "question": "How many sick days do I get per year?"}
+{"id": "a06", "question": "When is a medical note required for sick leave?"}
+{"id": "a07", "question": "How long is parental leave?"}
+{"id": "a08", "question": "How long can unpaid leave last?"}
+{"id": "a09", "question": "How often must passwords be changed?"}
+{"id": "a10", "question": "What is the minimum password length?"}
+{"id": "a11", "question": "How fast must a lost laptop be reported?"}
+{"id": "a12", "question": "Where should phishing emails be forwarded?"}
+{"id": "a13", "question": "Is multi-factor authentication required for remote access?"}
+{"id": "a14", "question": "Who must approve installing new software?"}
+{"id": "a15", "question": "Do USB storage devices need to be encrypted?"}
+{"id": "a16", "question": "How long are backups kept?"}
+{"id": "a17", "question": "How quickly must a severity 1 incident be acknowledged?"}
+{"id": "a18", "question": "What are the data classification levels?"}
+{"id": "a19", "question": "What is the daily meal reimbursement limit?"}
+{"id": "a20", "question": "When can I book premium economy flights?"}
+{"id": "a21", "question": "When must expense reports be submitted?"}
+{"id": "a22", "question": "What is the hotel reimbursement limit per night?"}
+{"id": "a23", "question": "Above what amount are receipts required?"}
+{"id": "a24", "question": "What is the client entertainment limit per person?"}
+{"id": "a25", "question": "What is the mileage reimbursement rate?"}
+{"id": "a26", "question": "How many days per week do employees work in the office?"}
+{"id": "a27", "question": "What are the core hours?"}
+{"id": "a28", "question": "How much is the home office stipend?"}
+{"id": "a29", "question": "How much is the monthly internet allowance?"}
+{"id": "a30", "question": "How many days per year can I work from another country?"}
+{"id": "a31", "question": "When must company equipment be returned?"}
+{"id": "a32", "question": "How quickly is a new laptop provisioned?"}
+{"id": "a33", "question": "How long does a new hire have a buddy?"}
+{"id": "a34", "question": "When must the mandatory training be completed?"}
+{"id": "a35", "question": "When must benefits enrollment be finished?"}
+{"id": "a36", "question": "How long is the probation period?"}
+{"id": "a37", "question": "When is the IT setup session on the first day?"}
+{"id": "a38", "question": "What share of the health insurance premium does the company pay?"}
+{"id": "a39", "question": "Up to what percent does the retirement plan match?"}
+{"id": "a40", "question": "How large is the yearly learning budget?"}
+{"id": "a41", "question": "How much is the wellness allowance?"}
+{"id": "a42", "question": "How much is the employee referral bonus?"}
+{"id": "a43", "question": "How long do stock options take to vest?"}
+{"id": "a44", "question": "How many days of anual leav do I get?"}
+{"id": "a45", "question": "how often must passwrods be chnaged"}
+{"id": "a46", "question": "equipement return deadline"}
+{"id": "a47", "question": "Parental leaves duration"}
+{"id": "a48", "question": "Which expenses need receipts?"}
+{"id": "a49", "question": "How much does the company contribute to my pension?"}
+{"id": "a50", "question": "Can I work from abroad and for how long?"}
+{"id": "a51", "question": "What do I get back for meals on business trips?"}
+{"id": "a52", "question": "What is the budget for training courses?"}
+{"id": "a53", "question": "How long until my new laptop arrives?"}
+{"id": "a54", "question": "How long is the trial period for new employees?"}
+{"id": "a55", "question": "How many days off do I get for a death in the family?"}

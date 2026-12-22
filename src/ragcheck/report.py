@@ -8,7 +8,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape, quoteattr
 
 
-def _fmt(value) -> str:
+def _fmt(value: object) -> str:
     if value is None:
         return "n/a"
     if isinstance(value, float):
@@ -62,6 +62,10 @@ def render_html(run: dict) -> str:
             f'<div style="background:var(--card);width:64px;height:64px;border-radius:50%;display:grid;place-items:center">{rate * 100:.0f}%</div></div>')
     tiles = [
         ("Cases passed", f"{s['passed']} / {s['total']}"),
+        ("Pass rate 95% CI", " to ".join(f"{x * 100:.0f}%" for x in s["pass_rate_ci95"])),
+        ("Correct refusals", _fmt(s["correct_refusal_rate"])),
+        ("False refusals", _fmt(s["false_refusal_rate"])),
+        ("MRR / nDCG", f"{_fmt(s['mrr'])} / {_fmt(s['mean_ndcg'])}"),
         ("Source recall", _fmt(s["mean_source_recall"])),
         ("Source precision", _fmt(s["mean_source_precision"])),
         ("Grounding", _fmt(s["mean_grounding"])),
@@ -107,7 +111,7 @@ def render_html(run: dict) -> str:
 
 def render_junit(run: dict) -> str:
     s = run["summary"]
-    out = [f'<?xml version="1.0" encoding="UTF-8"?>',
+    out = ['<?xml version="1.0" encoding="UTF-8"?>',
            f'<testsuite name="ragcheck" tests="{s["total"]}" failures="{s["failed"] - s["errors"]}" errors="{s["errors"]}">']
     for r in run["results"]:
         out.append(f'  <testcase classname="ragcheck" name={quoteattr(r["id"])} time="{r["latency_s"]}">')

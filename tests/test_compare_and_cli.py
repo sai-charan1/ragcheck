@@ -1,8 +1,9 @@
 import json
 
+from conftest import EXAMPLES
+
 from ragcheck.cli import main
 from ragcheck.compare import compare_runs
-from conftest import EXAMPLES
 
 CASES = str(EXAMPLES / "cases.jsonl")
 

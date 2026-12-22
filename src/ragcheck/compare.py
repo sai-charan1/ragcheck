@@ -2,9 +2,15 @@
 
 from __future__ import annotations
 
+from .stats import bootstrap_mean_ci, mcnemar_exact
+
 _METRICS = (
     "pass_rate",
     "mean_source_recall",
+    "mrr",
+    "mean_ndcg",
+    "correct_refusal_rate",
+    "false_refusal_rate",
     "mean_source_precision",
     "mean_term_coverage",
     "mean_grounding",
@@ -26,9 +32,15 @@ def compare_runs(baseline: dict, current: dict) -> dict:
             "after": after,
             "change": round(after - before, 4) if before is not None and after is not None else None,
         }
+    shared = sorted(base.keys() & cur.keys())
+    diffs = [float(cur[i]["passed"]) - float(base[i]["passed"]) for i in shared]
+    ci = bootstrap_mean_ci(diffs)
     return {
         "regressions": regressions,
         "fixes": fixes,
+        "p_value": round(mcnemar_exact(len(regressions), len(fixes)), 4),
+        "pass_rate_change": round(sum(diffs) / len(diffs), 4) if diffs else None,
+        "pass_rate_change_ci95": [round(ci[0], 4), round(ci[1], 4)] if ci else None,
         "only_in_baseline": sorted(base.keys() - cur.keys()),
         "only_in_current": sorted(cur.keys() - base.keys()),
         "metrics": deltas,

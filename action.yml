@@ -11,12 +11,19 @@ runs:
   steps:
     - uses: actions/setup-python@v5
       with: {python-version: "3.12"}
-    - run: pip install ragcheck
+    # Install from this action's own checkout. The "ragcheck" name on PyPI is an unrelated project.
+    - run: pip install "$GITHUB_ACTION_PATH"
       shell: bash
     - run: |
-        if [ -n "${{ inputs.url }}" ]; then T="--url ${{ inputs.url }}"; else T="--callable ${{ inputs.callable }}"; fi
-        ragcheck run --cases "${{ inputs.cases }}" $T --out "${{ inputs.out }}" --fail-under "${{ inputs.fail-under }}"
+        if [ -n "$RC_URL" ]; then target=(--url "$RC_URL"); else target=(--callable "$RC_CALLABLE"); fi
+        ragcheck run --cases "$RC_CASES" "${target[@]}" --out "$RC_OUT" --fail-under "$RC_FAIL_UNDER"
       shell: bash
+      env:
+        RC_URL: ${{ inputs.url }}
+        RC_CALLABLE: ${{ inputs.callable }}
+        RC_CASES: ${{ inputs.cases }}
+        RC_OUT: ${{ inputs.out }}
+        RC_FAIL_UNDER: ${{ inputs.fail-under }}
     - uses: actions/upload-artifact@v4
       if: always()
       with: {name: ragcheck-report, path: "${{ inputs.out }}"}

@@ -2,7 +2,7 @@
 
 A target returns a Response. Two kinds are supported:
   * an HTTP endpoint that accepts {"question": "..."} and returns
-    {"answer": "...", "citations": [{"source": "...", "text": "..."}]}
+    {"answer": "...", "citations": [{"source": "...", "text": "..."}], "refused": false}
   * a Python callable with the signature fn(question) -> dict (same shape)
 """
 
@@ -14,9 +14,9 @@ import json
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable
 
 
 @dataclass
@@ -31,6 +31,7 @@ class Response:
     citations: list[Citation] = field(default_factory=list)
     latency_s: float = 0.0
     error: str | None = None
+    refused: bool | None = None  # None means the system did not say
 
 
 def parse_payload(payload: object) -> Response:
@@ -48,7 +49,10 @@ def parse_payload(payload: object) -> Response:
             citations.append(Citation(source=item["source"], text=str(item.get("text") or "")))
         else:
             raise ValueError("each citation needs a 'source' string")
-    return Response(answer=answer, citations=citations)
+    refused = payload.get("refused")
+    if refused is not None and not isinstance(refused, bool):
+        raise ValueError("'refused' must be true or false")
+    return Response(answer=answer, citations=citations, refused=refused)
 
 
 def _timed(call: Callable[[], object]) -> Response:
@@ -105,7 +109,7 @@ def load_callable(spec: str) -> Callable[[str], object]:
         module_spec.loader.exec_module(module)
     else:
         module = importlib.import_module(where)
-    fn = getattr(module, name, None)
+    fn: Callable[[str], object] | None = getattr(module, name, None)
     if not callable(fn):
         raise ValueError(f"'{name}' is not a callable in {where}")
     return fn

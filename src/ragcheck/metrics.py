@@ -11,6 +11,13 @@ _STOPWORDS = frozenset(
     "your about after also any each more most other some such only over very just like".split()
 )
 _TOKEN = re.compile(r"[a-z0-9]+")
+NUMBER = re.compile(r"(?<![\w.])\d+(?:[.,]\d+)*")
+_CITATION_TAG = re.compile(r"\[[^\]]*\]")
+_REFUSAL = re.compile(
+    r"\b(?:(?:could|can|did)(?: ?not|n?['\u2019]t) (?:find|answer)|(?:do|does)(?: not|n['\u2019]t) (?:contain|mention|have (?:enough )?information)"
+    r"|not enough information|no information (?:about|on))\b",
+    re.IGNORECASE,
+)
 
 
 def tokens(text: str) -> list[str]:
@@ -34,6 +41,55 @@ def source_scores(cited: list[str], expected: tuple[str, ...]) -> tuple[float | 
     precision = hits / len(cited_set) if cited_set else 0.0
     recall = hits / len(expected_set)
     return precision, recall
+
+
+def rank_scores(cited: list[str], expected: tuple[str, ...]) -> tuple[float | None, float | None]:
+    """Reciprocal rank and nDCG of the cited sources, in the order they were returned.
+
+    Recall cannot tell a right source at rank 1 from one at rank 10. These can.
+    A source cited twice counts once, at its best position.
+    """
+    if not expected:
+        return None, None
+    ranked = list(dict.fromkeys(cited))
+    wanted = set(expected)
+    ranks = [i for i, source in enumerate(ranked, start=1) if source in wanted]
+    dcg = sum(1 / math.log2(rank + 1) for rank in ranks)
+    ideal = sum(1 / math.log2(rank + 1) for rank in range(1, len(wanted) + 1))
+    return (1 / ranks[0] if ranks else 0.0), dcg / ideal
+
+
+def weakest_sentence(answer: str, citation_texts: list[str], min_words: int = 4) -> tuple[float, str] | None:
+    """Grounding of the least supported sentence, so one invented sentence is not averaged away.
+
+    Sentences with fewer than min_words content words ("Yes, that is right.") are skipped.
+    """
+    scored = [
+        (score, sentence)
+        for sentence in re.split(r"(?<=[.!?])\s+", answer)
+        if len(content_tokens(sentence)) >= min_words
+        and (score := grounding_score(sentence, citation_texts)) is not None
+    ]
+    return min(scored) if scored else None
+
+
+def _numbers(text: str) -> list[str]:
+    return [m.replace(",", "") for m in NUMBER.findall(text)]
+
+
+def unsupported_numbers(answer: str, evidence: list[str]) -> list[str]:
+    """Numbers in the answer that appear in no evidence text.
+
+    Changing "24 days" to "27 days" barely moves word overlap, so grounding_score
+    misses it. Text in [brackets] is skipped because it is usually a citation tag.
+    """
+    known = {n for text in evidence for n in _numbers(text)}
+    return [n for n in dict.fromkeys(_numbers(_CITATION_TAG.sub(" ", answer))) if n not in known]
+
+
+def looks_like_refusal(answer: str) -> bool:
+    """Phrase check for "I could not find this". Return "refused" from your system to avoid guessing."""
+    return bool(_REFUSAL.search(answer[:200]))
 
 
 def term_coverage(answer: str, required: tuple[str, ...]) -> tuple[float | None, list[str]]:

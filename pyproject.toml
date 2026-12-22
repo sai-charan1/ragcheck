@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ragcheck"
-version = "0.2.0"
+version = "0.3.0"
 description = "Test a RAG or document Q&A system against a labeled question set and catch regressions."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -22,13 +22,28 @@ Homepage = "https://github.com/sai-charan1/ragcheck"
 Issues = "https://github.com/sai-charan1/ragcheck/issues"
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
 
 [project.scripts]
 ragcheck = "ragcheck.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+ragcheck = ["py.typed"]
+
+[tool.ruff]
+line-length = 130
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = ["E501"]  # the report embeds CSS and JS
+
+[tool.mypy]
+files = ["src"]
+strict = true
+disallow_any_generics = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -21,9 +21,10 @@ class Case:
     tags: tuple[str, ...] = field(default=())
     expected_answer: str | None = None
     min_answer_f1: float | None = None
+    expect_refusal: bool = False
 
 
-def _str_list(value, name: str, line_no: int) -> tuple[str, ...]:
+def _str_list(value: object, name: str, line_no: int) -> tuple[str, ...]:
     if value is None:
         return ()
     if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
@@ -61,6 +62,11 @@ def load_cases(path: str | Path) -> list[Case]:
                 raise CaseError(f"line {line_no}: 'min_answer_f1' must be a number between 0 and 1")
             if not expected_answer:
                 raise CaseError(f"line {line_no}: 'min_answer_f1' needs 'expected_answer'")
+        expect_refusal = obj.get("expect_refusal", False)
+        if not isinstance(expect_refusal, bool):
+            raise CaseError(f"line {line_no}: 'expect_refusal' must be true or false")
+        if expect_refusal and (obj.get("expected_sources") or obj.get("required_terms") or expected_answer):
+            raise CaseError(f"line {line_no}: 'expect_refusal' cannot be combined with an expected answer or source")
         cases.append(
             Case(
                 id=case_id,
@@ -71,6 +77,7 @@ def load_cases(path: str | Path) -> list[Case]:
                 tags=_str_list(obj.get("tags"), "tags", line_no),
                 expected_answer=expected_answer.strip() if expected_answer else None,
                 min_answer_f1=float(min_f1) if min_f1 is not None else None,
+                expect_refusal=expect_refusal,
             )
         )
     if not cases:

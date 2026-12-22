@@ -3,9 +3,9 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
+from conftest import EXAMPLES
 
 from ragcheck.adapters import http_target, load_callable, parse_payload
-from conftest import EXAMPLES
 
 
 class Handler(BaseHTTPRequestHandler):
